@@ -1,6 +1,6 @@
 # 未来路径闯关系统
 
-一个可直接打开的游戏化职业发展系统：根据真实就业需求，筛选未来 10 个专业选择和 10 个职业角色，并把学习、社交、赚钱、投资、消费、恢复等人生场景做成闯关模拟。
+一个可直接打开的游戏化职业发展原型。浏览器用内置趋势资料和你填写的画像，对 10 个专业和 10 个职业角色进行示例排序，再用闯关模拟学习、社交、赚钱、投资、消费和恢复。
 
 ## 背景
 
@@ -8,8 +8,8 @@
 
 | 来源 | 用途 |
 |---|---|
-| U.S. Bureau of Labor Statistics Employment Projections 2024-2034 | 判断职业增长、岗位数量、薪资和刚需程度 |
-| World Economic Forum Future of Jobs Report 2025 | 判断 2030 前技能变化、AI/数据/网络安全/绿色转型/照护/教育趋势 |
+| [U.S. Bureau of Labor Statistics Employment Projections 2024-2034](https://www.bls.gov/emp/) | 判断职业增长、岗位数量、薪资和刚需程度 |
+| [World Economic Forum Future of Jobs Report 2025](https://www.weforum.org/reports/the-future-of-jobs-report-2025/) | 判断 2030 前技能变化、AI/数据/网络安全/绿色转型/照护/教育趋势 |
 
 ## 需求
 
@@ -66,69 +66,58 @@
 [升级与下一轮行动]
 ```
 
-## 运行方式
+## 本地体验
 
-直接双击打开：
+无需安装依赖。直接用浏览器打开仓库中的 [`index.html`](index.html)。页面读取随仓保存的浏览器数据文件，不用先生成数据。
 
-```text
-./index.html
-```
-
-也可以启动本地服务器：
+想用固定地址保存进度，可在检出根目录用 Python 3 启动本地静态服务，再打开 `http://127.0.0.1:8787/`。
 
 ```bash
-cd future-path-quest-open
-npm run start
+python3 -m http.server 8787 --bind 127.0.0.1
 ```
 
-然后打开：
+先用示例画像选一个职业，点一次「深度学习」，再点「生成复盘」。复盘由本地规则根据当前状态和近期行动生成，不调用 AI 模型。页面里的报价、成交、收入和投资结果都是模拟，不是市场报价、真实收入或实际交易。
 
-```text
-http://localhost:8787/
-```
+进度保存在当前浏览器和访问地址对应的 `localStorage` 中。直接打开文件时，浏览器可能限制持久保存。换浏览器、端口或从文件切到本地服务前，先导出 JSON。成功导入会替换当前进度。导出的画像、作品链接和反馈应由你自己保管，不要上传到公开仓。
 
-## 测试方式
+## 本地验证
+
+以下检查使用仓内数据和模拟浏览器状态。用 Node.js 24 和 npm 运行，不需要安装项目依赖。
 
 ```bash
-cd future-path-quest-open
-npm run build:data
 npm run validate
 npm run check
-npm i -D playwright && npx playwright install chromium && npm run smoke   # 浏览器冒烟测试（可选）
+npm test
 ```
 
-端口被占用时，可以换端口启动服务，并用 `BASE_URL` 指向新的地址：
+修改原始 JSON 后，执行 `npm run build:data` 更新浏览器数据文件，然后用 `git diff` 核对生成结果。单元测试覆盖进度导入、损坏状态恢复和本地存储报错，不代替浏览器交互验收。
 
-```bash
-python3 -m http.server 8877
-BASE_URL=http://localhost:8877/ npm run smoke
-BASE_URL=http://localhost:8877/ npm run screenshot
-```
+可选的 `npm run smoke` 需要可用的 Playwright 和无头 Chromium。请在独立测试副本准备浏览器依赖，然后用 `BASE_URL=http://127.0.0.1:8787/ npm run smoke` 验证本地 HTTP 与文件打开两种入口。测试会清空隔离浏览器中的测试存档，并写入合成进度，不要用有真实进度的浏览器配置。
 
 ## 关键文件
 
 | 文件 | 作用 |
 |---|---|
-| `index.html` | 页面结构 |
-| `styles.css` | 响应式视觉样式 |
-| `app.js` | 游戏逻辑、评分、升级、保存 |
-| `data/future-pathways.json` | 专业、职业、等级、行动、事件数据 |
-| `data/future-pathways.js` | 从 JSON 生成，保证直接打开也能加载 |
-| `package.json` | 一键运行、校验、截图脚本 |
-| `scripts/build-data-js.mjs` | 生成浏览器数据文件 |
-| `scripts/validate.mjs` | 本地质量检查 |
-| `scripts/screenshot.mjs` | 使用本机 Chrome 生成桌面和移动截图 |
-| `scripts/smoke-test.mjs` | 自动点击核心流程并断言状态变化 |
-| `docs/version-review.md` | 多版本方案和审查记录 |
-| `docs/audit-and-roadmap.md` | 全面审核、风险和下一步路线 |
+| [`index.html`](index.html) | 页面结构 |
+| [`styles.css`](styles.css) | 响应式视觉样式 |
+| [`app.js`](app.js) | 游戏逻辑、评分、升级、保存 |
+| [`data/future-pathways.json`](data/future-pathways.json) | 专业、职业、等级、行动、事件数据 |
+| [`data/future-pathways.js`](data/future-pathways.js) | 从 JSON 生成，保证直接打开也能加载 |
+| [`package.json`](package.json) | 一键运行、校验、截图脚本 |
+| [`scripts/build-data-js.mjs`](scripts/build-data-js.mjs) | 生成浏览器数据文件 |
+| [`scripts/validate.mjs`](scripts/validate.mjs) | 本地质量检查 |
+| [`scripts/screenshot.mjs`](scripts/screenshot.mjs) | 生成桌面和移动截图的维护脚本，会覆盖 `docs/` 中的对应图片 |
+| [`scripts/smoke-test.mjs`](scripts/smoke-test.mjs) | 自动点击核心流程并断言状态变化 |
+| [`docs/version-review.md`](docs/version-review.md) | 多版本方案和审查记录 |
+| [`docs/audit-and-roadmap.md`](docs/audit-and-roadmap.md) | 全面审核、风险和下一步路线 |
 
 ## 已知限制
 
 | 限制 | 说明 |
 |---|---|
 | 非个性化深度咨询 | 当前画像只有轻量输入，不能替代真实升学、求职、职业咨询 |
-| 数据源有限 | 主要参考美国 BLS 和 WEF 全球趋势，未来可加入中国/行业招聘数据 |
-| 无后端同步 | 进度存在浏览器 localStorage，换浏览器不会同步 |
+| 数据源有限 | 主要参考美国 BLS 和 WEF 全球趋势，不是实时招聘数据，不能直接当作当地岗位判断 |
+| 无后端同步 | 进度存在浏览器 `localStorage`，不同浏览器和访问地址不会自动同步 |
 | 非金融建议 | 投资模块用于训练纪律和风险意识，不构成投资建议 |
 | 非真实收款 | 服务包报价是商业模拟，不会发起真实支付 |
 
@@ -147,3 +136,7 @@ BASE_URL=http://localhost:8877/ npm run screenshot
 已完成本轮最值得做的增强：本周作战台、进度导入恢复、家庭决策卡、作品资产证据表单、AI 教练 4 周复盘、服务包报价、模拟成交和更佳发展路线建议。
 
 下一步最值得做的一件事：接入真实招聘与项目需求数据，按地区和行业动态调整专业/职业评分。
+
+## 许可证
+
+[MIT](LICENSE) © 2026 Tony Sheng（@shengdabai）。
